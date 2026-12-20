@@ -22,3 +22,5 @@ coverage
 *.tsbuildinfo
 stitch/*
 stitch
+# Google Play service account key
+hydrorage-*.json
