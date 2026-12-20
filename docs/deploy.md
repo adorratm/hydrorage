@@ -15,7 +15,7 @@ Paylaşımlı Hetzner VPS’te sibling siteleri korumak için:
 | `https://admin.hydrorage.com.tr` | Admin |
 | `https://api.hydrorage.com.tr` | API |
 
-Node **26.13.0** · Yarn **4.18.1**.
+Node **26.15.1** · Yarn **4.19.0**.
 
 ## Shared VPS edge = `ttengamesstudio-nginx`
 

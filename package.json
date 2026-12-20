@@ -24,8 +24,8 @@
     "docker:prod": "docker compose -f docker-compose.prod.yml --env-file .env up -d"
   },
   "engines": {
-    "node": "26.13.0",
-    "yarn": "4.18.1"
+    "node": "26.15.1",
+    "yarn": "4.19.0"
   },
   "resolutions": {
     "decode-uri-component": "0.5.0",
@@ -52,8 +52,8 @@
     "braces": "portal:./.yarn/vendor/braces"
   },
   "volta": {
-    "node": "26.13.0",
-    "yarn": "4.18.1"
+    "node": "26.15.1",
+    "yarn": "4.19.0"
   },
-  "packageManager": "yarn@4.18.1"
+  "packageManager": "yarn@4.19.0"
 }

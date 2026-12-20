@@ -1,32 +1,32 @@
 # syntax=docker/dockerfile:1
-FROM node:26.13.0-alpine AS deps
+FROM node:26.15.1-alpine AS deps
 WORKDIR /app
 # Node 26 Alpine ships without corepack binary
 RUN npm install -g corepack \
   && corepack enable \
-  && corepack prepare yarn@4.18.1 --activate
+  && corepack prepare yarn@4.19.0 --activate
 COPY package.json yarn.lock .yarnrc.yml ./
 COPY apps/api/package.json ./apps/api/
 COPY packages/shared/package.json ./packages/shared/
 RUN yarn workspaces focus @hydrorage/api
 
-FROM node:26.13.0-alpine AS build
+FROM node:26.15.1-alpine AS build
 WORKDIR /app
 RUN npm install -g corepack \
   && corepack enable \
-  && corepack prepare yarn@4.18.1 --activate
+  && corepack prepare yarn@4.19.0 --activate
 COPY --from=deps /app /app
 COPY apps/api ./apps/api
 COPY packages/shared ./packages/shared
 WORKDIR /app/apps/api
 RUN yarn build
 
-FROM node:26.13.0-alpine AS runner
+FROM node:26.15.1-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 RUN npm install -g corepack \
   && corepack enable \
-  && corepack prepare yarn@4.18.1 --activate
+  && corepack prepare yarn@4.19.0 --activate
 COPY --from=build /app /app
 WORKDIR /app/apps/api
 EXPOSE 3000

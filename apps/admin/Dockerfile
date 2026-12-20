@@ -1,19 +1,19 @@
 # syntax=docker/dockerfile:1
-FROM node:26.13.0-alpine AS deps
+FROM node:26.15.1-alpine AS deps
 WORKDIR /app
 RUN npm install -g corepack \
   && corepack enable \
-  && corepack prepare yarn@4.18.1 --activate
+  && corepack prepare yarn@4.19.0 --activate
 COPY package.json yarn.lock .yarnrc.yml ./
 COPY apps/admin/package.json ./apps/admin/
 COPY packages/shared/package.json ./packages/shared/
 RUN yarn workspaces focus @hydrorage/admin
 
-FROM node:26.13.0-alpine AS build
+FROM node:26.15.1-alpine AS build
 WORKDIR /app
 RUN npm install -g corepack \
   && corepack enable \
-  && corepack prepare yarn@4.18.1 --activate
+  && corepack prepare yarn@4.19.0 --activate
 COPY --from=deps /app /app
 COPY apps/admin ./apps/admin
 COPY packages/shared ./packages/shared
