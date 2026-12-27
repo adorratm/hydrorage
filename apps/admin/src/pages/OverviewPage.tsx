@@ -32,7 +32,7 @@ export function OverviewPage() {
           <span className="stat__value">{data.intakeLast7d}</span>
         </div>
         <div className="stat">
-          <span className="stat__label">Tehdit (7g)</span>
+          <span className="stat__label">Hatırlatma (7g)</span>
           <span className="stat__value">{data.threatsLast7d}</span>
         </div>
         <div className="stat">

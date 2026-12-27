@@ -22,18 +22,12 @@ export function firstNameLocalized(
 }
 
 export function threatFallback(
-  plus18: boolean,
   locale: AppLocale,
   characterSlug?: string | null,
   salt?: string,
 ): string {
-  if (characterSlug) {
-    return sampleLineForCharacter(characterSlug, plus18, locale, salt);
-  }
-  return t(
-    locale,
-    plus18 ? 'api.threat.fallbackPlus18' : 'api.threat.fallbackSafe',
-  );
+  if (characterSlug) return sampleLineForCharacter(characterSlug, locale, salt);
+  return t(locale, 'api.threat.fallback');
 }
 
 export function fillThreatTemplate(

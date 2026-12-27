@@ -113,10 +113,6 @@ export function UserDetailPage() {
             {new Date(user.createdAt).toLocaleDateString(tag)}
           </span>
         </div>
-        <div className="stat">
-          <span className="stat__label">{t('admin.user.plus18')}</span>
-          <span className="stat__value">{user.plus18Mode ? 'ON' : 'OFF'}</span>
-        </div>
       </div>
 
       <div className="panel" style={{ marginBottom: '1rem' }}>

@@ -326,12 +326,9 @@ export function prepareSpeechText(text: string, mode: YellMode): string {
   let t = text.replace(/\s+/g, ' ').trim();
   if (!t) return t;
 
-  // ahh / ıhh cümlede okunmaz; Japon sesi bunları harf harf söyler.
+  // ahh / ıhh cümlede okunmaz; bazı sesler bunları harf harf söyler.
   t = t.replace(/(?:a{2,}|ı{1,}|i{2,}|m{2,})h+/giu, '');
   t = t.replace(/\bm{3,}\b/giu, '');
-  t = t.replace(/やめてええ、くださいいい、やめてください/g, '');
-  t = t.replace(/やめてええ、くださいいい/g, '');
-  t = t.replace(/やめてください[。.]?/g, '');
   t = t.replace(/\s{2,}/g, ' ').trim();
 
   // Duraklatan işaretleri yumuşat

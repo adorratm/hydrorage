@@ -3,7 +3,7 @@ import { InjectEntityManager } from '@nestjs/typeorm';
 import { Queue, Worker, Job } from 'bullmq';
 import { EntityManager, MoreThan } from 'typeorm';
 import type Redis from 'ioredis';
-import { stripYametePhrase, t, type AppLocale } from '@hydrorage/shared';
+import { t, type AppLocale } from '@hydrorage/shared';
 import { ThreatEvent, User, UserSettings } from '@/database/entities';
 import { ThreatStatus } from '@/database/enums';
 import { RealtimeService } from '@/realtime/realtime.service';
@@ -153,23 +153,18 @@ export class ThreatsQueueService implements OnModuleDestroy {
         relations: { activeCharacter: true },
       });
       const locale = this.localeOf(settings);
-      const plus18 = settings?.plus18Mode !== false;
       const picked = await this.templates.pickForUser(user.id, locale);
       const message = fillTemplate(picked.text, {
         name: firstNameLocalized(user.displayName, locale),
         debtMl: 300,
       });
       const sent = await this.push.sendToUser(user.id, {
-        title: t(
-          locale,
-          plus18 ? 'tone.notifTitlePlus18' : 'tone.notifTitleSafe',
-        ),
-        body: stripYametePhrase(message),
+        title: t(locale, 'tone.notifTitle'),
+        body: message,
         data: {
           type: 'comeback',
           locale,
           characterSlug: settings?.activeCharacter?.slug ?? undefined,
-          yameteSound: message.includes('やめて'),
         },
       });
       if (!sent.sent) continue;
@@ -204,22 +199,17 @@ export class ThreatsQueueService implements OnModuleDestroy {
       where: { userId: threat.userId },
       relations: { activeCharacter: true },
     });
-    const plus18 = settings?.plus18Mode !== false;
     const locale = this.localeOf(settings, job.data.locale);
     const characterSlug =
       threat.character?.slug ?? settings?.activeCharacter?.slug ?? undefined;
     await this.push.sendToUser(threat.userId, {
-      title: t(
-        locale,
-        plus18 ? 'tone.notifTitlePlus18' : 'tone.notifTitleSafe',
-      ),
-      body: stripYametePhrase(threat.message),
+      title: t(locale, 'tone.notifTitle'),
+      body: threat.message,
       data: {
         threatId: threat.id,
         type: 'threat-due',
         locale,
         characterSlug,
-        yameteSound: threat.message.includes('やめて'),
       },
     });
 

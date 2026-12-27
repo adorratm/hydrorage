@@ -55,7 +55,6 @@ function speakOnce(notification: Notifications.Notification) {
     | {
         locale?: string;
         characterSlug?: string;
-        yameteSound?: boolean;
         threatId?: string;
       }
     | undefined;
@@ -70,7 +69,6 @@ function speakOnce(notification: Notifications.Notification) {
     text: notification.request.content.body ?? '',
     characterSlug: data?.characterSlug,
     locale,
-    yameteSound: data?.yameteSound === true,
   });
 }
 

@@ -3,12 +3,8 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useQuery } from '@tanstack/react-query';
 import { colors, spacing } from '@/constants/theme';
-import { useAuth } from '@/lib/auth';
-import { api } from '@/lib/api';
-import { headerBadge, isPlus18 } from '@/lib/tone';
-import { useLocale, useT } from '@/lib/i18n';
+import { useT } from '@/lib/i18n';
 
 type Props = {
   subtitle?: string;
@@ -17,16 +13,8 @@ type Props = {
 
 export function AppHeader({ subtitle, onPressVolume }: Props) {
   const tr = useT();
-  const locale = useLocale();
   const insets = useSafeAreaInsets();
-  const { user } = useAuth();
   const router = useRouter();
-  const { data: settings } = useQuery({
-    queryKey: ['settings'],
-    queryFn: () => api<{ plus18Mode: boolean }>('/settings'),
-    enabled: !!user,
-  });
-  const plus18 = isPlus18(settings);
   const resolvedSubtitle = subtitle ?? tr('header.defaultSub');
 
   return (
@@ -44,11 +32,6 @@ export function AppHeader({ subtitle, onPressVolume }: Props) {
           <View style={{ flex: 1 }}>
             <View style={styles.titleRow}>
               <Text style={styles.title}>HydroRage</Text>
-              <View style={[styles.badge, !plus18 && styles.badgeSafe]}>
-                <Text style={[styles.badgeText, !plus18 && styles.badgeTextSafe]}>
-                  {headerBadge(plus18, locale)}
-                </Text>
-              </View>
             </View>
             <Text style={styles.sub} numberOfLines={1}>
               {resolvedSubtitle}
@@ -105,24 +88,6 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     letterSpacing: -0.3,
-  },
-  badge: {
-    backgroundColor: colors.errorContainer,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 999,
-  },
-  badgeSafe: {
-    backgroundColor: 'rgba(80,250,123,0.18)',
-  },
-  badgeText: {
-    color: colors.error,
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-  },
-  badgeTextSafe: {
-    color: '#50fa7b',
   },
   sub: { color: colors.onSurfaceVariant, fontSize: 14, fontWeight: '700', marginTop: 2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 6 },

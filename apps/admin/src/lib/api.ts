@@ -66,7 +66,6 @@ export type AdminUser = {
 
 export type AdminUserDetail = AdminUser & {
   lastGoalDate: string | null;
-  plus18Mode: boolean;
   onboardingCompleted: boolean;
   voiceNotifications: boolean;
   activeCharacter: { id: string; name: string; slug: string } | null;

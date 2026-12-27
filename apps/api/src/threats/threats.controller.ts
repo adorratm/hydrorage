@@ -11,7 +11,7 @@ import {
 import { InjectEntityManager } from '@nestjs/typeorm';
 import { EntityManager, MoreThanOrEqual } from 'typeorm';
 import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
-import type { AppLocale } from '@hydrorage/shared';
+import { containsProfanity, type AppLocale } from '@hydrorage/shared';
 import {
   ThreatEvent,
   ThreatTemplate,
@@ -82,7 +82,11 @@ export class ThreatsController {
         where: { id: dto.templateId },
         relations: { character: true },
       });
-      if (!tpl) {
+      const readable =
+        tpl &&
+        (tpl.isSystem || tpl.userId === user.userId) &&
+        !containsProfanity(tpl.text);
+      if (!readable) {
         text = this.templates.shortFallback(locale);
       } else if (tpl.isSystem && locale === 'en') {
         const picked = await this.templates.pickForUser(user.userId, locale);
@@ -154,8 +158,8 @@ export class ThreatsController {
     ) {
       throw new ForbiddenException(
         locale === 'en'
-          ? 'This threat cannot be snoozed'
-          : 'Bu tehdit ertelenemez',
+          ? 'This reminder cannot be snoozed'
+          : 'Bu hatırlatma ertelenemez',
       );
     }
     threat.scheduledAt = new Date(Date.now() + dto.minutes * 60_000);

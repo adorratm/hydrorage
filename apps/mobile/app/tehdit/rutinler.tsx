@@ -17,7 +17,6 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { api } from '@/lib/api';
 import { speakThreat } from '@/lib/speech';
 import { colors } from '@/constants/theme';
-import { isPlus18 } from '@/lib/tone';
 import { useLocale, useT } from '@/lib/i18n';
 
 type Log = {
@@ -45,11 +44,6 @@ export default function RutinlerScreen() {
     queryKey: ['timeline'],
     queryFn: () => api<Log[]>('/routines/timeline'),
   });
-  const { data: settings } = useQuery({
-    queryKey: ['settings'],
-    queryFn: () => api<{ plus18Mode: boolean }>('/settings'),
-  });
-  const plus18 = isPlus18(settings);
 
   const create = useMutation({
     mutationFn: () =>
@@ -57,9 +51,7 @@ export default function RutinlerScreen() {
         method: 'POST',
         body: JSON.stringify({
           title: title || tr('routine.defaultTitle'),
-          description: plus18
-            ? tr('routine.descPlus18')
-            : tr('routine.descSafe'),
+          description: tr('routine.desc'),
           drinkType: 'WATER',
           amountMl: Number(amountMl) || 350,
           kind: 'SPECIFIC_TIMES',
@@ -161,9 +153,7 @@ export default function RutinlerScreen() {
               onPress={() =>
                 speakThreat(
                   fillTemplate(
-                    plus18
-                      ? tr('routine.listenPlus18')
-                      : tr('routine.listenSafe'),
+                    tr('routine.listenText'),
                     {
                       title: log.routine.title,
                       ml: log.routine.amountMl,

@@ -1,6 +1,6 @@
 # HydroRage
 
-> Hidrasyon takibi + sesli hatırlatma. Su hedefini kaçırınca (isteğe bağlı) küfürlü tehdit; güvenli modda küfürsüz uyarı.
+> Hidrasyon takibi + sesli hatırlatma. Su hedefinin gerisinde kalınca eğlenceli karakterler hatırlatır.
 
 ## Site
 - Ana sayfa: https://hydrorage.com.tr/
@@ -12,7 +12,7 @@
 - Blog: https://hydrorage.com.tr/blog
 
 ## Ürün özeti
-HydroRage günlük su/içecek tüketimini takip eder, diüretik borcu hesaplar, bildirim ve TTS ile hatırlatır. Kullanıcı +18 veya güvenli mod seçebilir.
+HydroRage günlük su/içecek tüketimini takip eder, diüretik borcu hesaplar, bildirim ve TTS ile hatırlatır. Kullanıcı hatırlatma karakterini seçer.
 
 ## İndirme
 - iOS: App Store (com.hydrorage.app)

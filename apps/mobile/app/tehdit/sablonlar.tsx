@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TextInput, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { fillTemplate, firstName, localizeCharacter, stripYametePhrase, withRandomJapaneseTail } from '@hydrorage/shared';
+import { fillTemplate, firstName, localizeCharacter, containsProfanity } from '@hydrorage/shared';
 import { Screen } from '@/components/Screen';
 import { Card } from '@/components/Card';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -17,22 +17,11 @@ import { useAuth } from '@/lib/auth';
 type Template = {
   id: string;
   text: string;
-  profanityLevel: string;
   isSystem: boolean;
   isActive: boolean;
   playCount: number;
   character?: { name: string; slug?: string } | null;
 };
-
-const LEVELS = ['SAFE', 'MOCKING', 'NEIGHBORHOOD', 'MILITARY', 'UNFILTERED'] as const;
-
-const LEVEL_LABEL = {
-  SAFE: 'threat.level.safe',
-  MOCKING: 'threat.level.mocking',
-  NEIGHBORHOOD: 'threat.level.neighborhood',
-  MILITARY: 'threat.level.military',
-  UNFILTERED: 'threat.level.unfiltered',
-} as const;
 
 export default function SablonlarScreen() {
   const tr = useT();
@@ -41,8 +30,6 @@ export default function SablonlarScreen() {
   const router = useRouter();
   const qc = useQueryClient();
   const [text, setText] = useState('');
-  const [level, setLevel] =
-    useState<(typeof LEVELS)[number]>('UNFILTERED');
 
   const { data, isFetching, refetch } = useQuery({
     queryKey: ['templates', locale],
@@ -70,7 +57,6 @@ export default function SablonlarScreen() {
         method: 'POST',
         body: JSON.stringify({
           text,
-          profanityLevel: level,
           isActive: true,
         }),
       }),
@@ -118,29 +104,17 @@ export default function SablonlarScreen() {
           value={text}
           onChangeText={setText}
         />
-        <View style={styles.levels}>
-          {LEVELS.map((l) => (
-            <Pressable
-              key={l}
-              onPress={() => setLevel(l)}
-              style={[styles.chip, level === l && styles.chipActive]}
-            >
-              <Text
-                style={[
-                  styles.chipText,
-                  level === l && { color: colors.onPrimary },
-                ]}
-              >
-                {tr(LEVEL_LABEL[l])}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
         <PrimaryButton
           label={tr('templates.save')}
           disabled={text.trim().length < 5}
           loading={create.isPending}
-          onPress={() => create.mutate()}
+          onPress={() => {
+            if (containsProfanity(text)) {
+              showAlert(tr('common.error'), tr('templates.blocked'));
+              return;
+            }
+            create.mutate();
+          }}
           style={{ marginTop: 10 }}
         />
       </Card>
@@ -155,12 +129,7 @@ export default function SablonlarScreen() {
           <Card key={tpl.id}>
             <View style={styles.rowBetween}>
               <Text style={styles.meta}>
-                {tpl.isSystem ? tr('templates.system') : tr('templates.yours')} ·{' '}
-                {tr(
-                  LEVEL_LABEL[tpl.profanityLevel as (typeof LEVELS)[number]] ??
-                    'threat.level.safe',
-                )}{' '}
-                · {tpl.playCount}x
+                {tpl.isSystem ? tr('templates.system') : tr('templates.yours')} · {tpl.playCount}x
               </Text>
               <Text
                 style={{
@@ -172,7 +141,7 @@ export default function SablonlarScreen() {
                   : tr('templates.inactive')}
               </Text>
             </View>
-            <Text style={styles.text}>“{stripYametePhrase(spoken(tpl.text))}”</Text>
+            <Text style={styles.text}>“{spoken(tpl.text)}”</Text>
             {!!charName && <Text style={styles.hint}>{charName}</Text>}
             <View style={styles.actions}>
               <PrimaryButton
@@ -182,7 +151,7 @@ export default function SablonlarScreen() {
                   const slug =
                     tpl.character?.slug ?? settings?.activeCharacter?.slug;
                   speakThreat(
-                    withRandomJapaneseTail(spoken(tpl.text), slug, !tpl.isSystem),
+                    spoken(tpl.text),
                     false,
                     { characterSlug: slug ?? undefined },
                   );
@@ -239,15 +208,6 @@ const styles = StyleSheet.create({
     padding: 12,
     color: colors.onSurface,
   },
-  levels: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
-  chip: {
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: colors.surfaceContainerHighest,
-  },
-  chipActive: { backgroundColor: colors.accent },
-  chipText: { color: colors.onSurfaceVariant, fontSize: 14, fontWeight: '700' },
   rowBetween: {
     flexDirection: 'row',
     justifyContent: 'space-between',

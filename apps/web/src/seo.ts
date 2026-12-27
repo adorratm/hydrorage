@@ -80,7 +80,7 @@ export function applyLandingSeo(
     featureList: [
       'Hydration tracking',
       'Spoken reminders',
-      'Safe mode without profanity',
+      'Playful reminder characters',
     ],
     url: meta.siteUrl,
     image: meta.ogImage,

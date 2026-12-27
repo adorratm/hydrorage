@@ -18,7 +18,6 @@ import {
   QUICK_ADD_PRESETS,
   DEFAULT_QUICK_DRINK_ML,
   localeTag,
-  stripYametePhrase,
 } from '@hydrorage/shared';
 import { buildWidgetPayload, publishWidgetPayload } from '@/lib/widget';
 import { useLocale, useT } from '@/lib/i18n';
@@ -219,7 +218,7 @@ export default function TakipScreen() {
             <Ionicons name="megaphone" size={20} color={colors.error} />
             <View style={{ flex: 1 }}>
               <Text style={styles.threatText} numberOfLines={2}>
-                “{stripYametePhrase(data.nextThreat.message)}”
+                “{data.nextThreat.message}”
               </Text>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                 <Pressable
@@ -389,7 +388,7 @@ export default function TakipScreen() {
               </Text>
               <Text style={styles.pctText}>{threatStatusLabel(item.status, tr)}</Text>
             </View>
-            <Text style={styles.threatListText}>“{stripYametePhrase(item.message)}”</Text>
+            <Text style={styles.threatListText}>“{item.message}”</Text>
             <Pressable
               onPress={() =>
                 speakThreat(item.message, false, {

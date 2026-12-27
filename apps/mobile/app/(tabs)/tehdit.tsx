@@ -10,7 +10,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { fillTemplate, localizeCharacter, stripYametePhrase, withRandomJapaneseTail } from '@hydrorage/shared';
+import { fillTemplate, localizeCharacter } from '@hydrorage/shared';
 import { Screen } from '@/components/Screen';
 import { Card } from '@/components/Card';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -19,14 +19,11 @@ import { speakThreat } from '@/lib/speech';
 import { AdBanner } from '@/components/AdBanner';
 import { markReminderStarted } from '@/lib/ads';
 import { colors } from '@/constants/theme';
-import { fallbackThreat, isPlus18 } from '@/lib/tone';
 import { getLocale, setLocale, useLocale, useT } from '@/lib/i18n';
 
 type Settings = {
   voiceNotifications: boolean;
   remindersEnabled?: boolean;
-  plus18Mode: boolean;
-  profanityLevel: 'SAFE' | 'MOCKING' | 'NEIGHBORHOOD' | 'MILITARY' | 'UNFILTERED';
   activeCharacterId: string | null;
   officeMute: boolean;
   nightMode: boolean;
@@ -54,25 +51,17 @@ export default function TehditScreen() {
   const router = useRouter();
   const qc = useQueryClient();
   const locale = useLocale();
-  const [preview, setPreview] = useState(() => fallbackThreat(true, locale));
-
-  const LEVELS = [
-    { key: 'MOCKING' as const, label: tr('threat.level.mocking') },
-    { key: 'NEIGHBORHOOD' as const, label: tr('threat.level.neighborhood') },
-    { key: 'MILITARY' as const, label: tr('threat.level.military') },
-    { key: 'UNFILTERED' as const, label: tr('threat.level.unfiltered') },
-  ];
+  const [preview, setPreview] = useState(() => tr('tone.fallback'));
 
   const { data: settings, isFetching, refetch } = useQuery({
     queryKey: ['settings', locale],
     queryFn: () => api<Settings>('/settings'),
   });
 
-  const plus18 = isPlus18(settings);
-
   useEffect(() => {
-    setPreview(fallbackThreat(plus18, locale));
-  }, [locale, plus18]);
+    setPreview(tr('tone.fallback'));
+    // yalnızca dil değişince sıfırla
+  }, [locale]);
 
   const { data: characters } = useQuery({
     queryKey: ['characters', locale],
@@ -97,9 +86,8 @@ export default function TehditScreen() {
       const slug =
         settings?.activeCharacter?.slug ??
         characters?.find((c) => c.id === settings?.activeCharacterId)?.slug;
-      const message = withRandomJapaneseTail(res.message, slug, true);
-      setPreview(stripYametePhrase(message));
-      await speakThreat(message, false, {
+      setPreview(res.message);
+      await speakThreat(res.message, false, {
         forceSpeak: true,
         characterSlug: slug,
       });
@@ -138,33 +126,9 @@ export default function TehditScreen() {
       onPressVolume={onTest}
       footer={<AdBanner />}
     >
-      <Card danger={plus18}>
-        <Text style={[styles.heroTitle, !plus18 && styles.heroTitleSafe]}>
-          {plus18 ? tr('threat.plus18') : tr('threat.safe')}
-        </Text>
-        <Text style={styles.heroBody}>
-          {plus18 ? tr('threat.heroPlus18') : tr('threat.heroSafe')}
-        </Text>
-      </Card>
-
       <Card>
-        <View style={styles.rowBetween}>
-          <View style={{ flex: 1, paddingRight: 12 }}>
-            <Text style={styles.title}>{tr('threat.plus18')}</Text>
-            <Text style={styles.metricLabel}>
-              {plus18 ? tr('threat.plus18') : tr('threat.safe')}
-            </Text>
-          </View>
-          <Switch
-            value={plus18}
-            onValueChange={(v) => {
-              patch({ plus18Mode: v });
-              setPreview(fallbackThreat(v, locale));
-            }}
-            trackColor={{ true: colors.primaryContainer }}
-            accessibilityLabel={tr('threat.plus18')}
-          />
-        </View>
+        <Text style={styles.heroTitle}>{tr('threat.heroTitle')}</Text>
+        <Text style={styles.heroBody}>{tr('threat.heroBody')}</Text>
       </Card>
 
       <Card>
@@ -211,7 +175,7 @@ export default function TehditScreen() {
       <Card>
         <View style={styles.rowBetween}>
           <Text style={styles.title}>
-            {plus18 ? tr('threat.enginePlus18') : tr('threat.engineSafe')}
+            {tr('threat.engine')}
           </Text>
           <View style={styles.live}>
             <Text style={styles.liveText}>{tr('threat.live')}</Text>
@@ -219,7 +183,7 @@ export default function TehditScreen() {
         </View>
         <View style={styles.rowBetween}>
           <Text style={styles.body}>
-            {plus18 ? tr('threat.voicePlus18') : tr('threat.voiceSafe')}
+            {tr('threat.voice')}
           </Text>
           <Switch
             value={settings?.voiceNotifications ?? true}
@@ -227,36 +191,6 @@ export default function TehditScreen() {
             trackColor={{ true: colors.primaryContainer }}
           />
         </View>
-        {plus18 && (
-          <>
-            <Text style={[styles.metricLabel, { marginTop: 12 }]}>
-              {tr('threat.profanityLevel')}
-            </Text>
-            <View style={styles.levelRow}>
-              {LEVELS.map((l) => (
-                <Pressable
-                  key={l.key}
-                  onPress={() => patch({ profanityLevel: l.key })}
-                  style={[
-                    styles.levelChip,
-                    settings?.profanityLevel === l.key && styles.levelActive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.levelText,
-                      settings?.profanityLevel === l.key && {
-                        color: colors.onPrimary,
-                      },
-                    ]}
-                  >
-                    {l.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </>
-        )}
         <Text style={[styles.metricLabel, { marginTop: 12 }]}>
           {tr('threat.voiceCharacter')}
         </Text>
@@ -288,7 +222,7 @@ export default function TehditScreen() {
 
       <Card>
         <Text style={styles.metricLabel}>
-          {plus18 ? tr('threat.alarm96') : tr('threat.previewSafe')}
+          {tr('threat.preview')}
         </Text>
         <Text style={styles.preview}>“{preview}”</Text>
         <PrimaryButton
@@ -345,9 +279,7 @@ export default function TehditScreen() {
 
       <Card>
         <Text style={styles.title}>
-          {plus18
-            ? tr('threat.protectionPlus18')
-            : tr('threat.protectionSafe')}
+          {tr('threat.protection')}
         </Text>
         <View style={styles.checkRow}>
           <View style={{ flex: 1 }}>
@@ -392,7 +324,7 @@ export default function TehditScreen() {
         <View style={styles.checkRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.body}>
-              {plus18 ? tr('threat.officePlus18') : tr('threat.officeSafe')}
+              {tr('threat.office')}
             </Text>
             <Text style={styles.metricLabel}>{tr('threat.officeHint')}</Text>
           </View>
@@ -440,7 +372,7 @@ export default function TehditScreen() {
         loading={save.isPending}
       />
       <Text style={styles.disclaimer}>
-        {plus18 ? tr('threat.disclaimerPlus18') : tr('threat.disclaimerSafe')}
+        {tr('threat.disclaimer')}
       </Text>
     </Screen>
   );
@@ -453,13 +385,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   heroTitle: {
-    color: colors.error,
+    color: colors.primaryContainer,
     fontSize: 20,
     fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-  heroTitleSafe: {
-    color: colors.primaryContainer,
   },
   heroBody: { color: colors.onSurface, marginTop: 6, fontSize: 16 },
   title: { color: colors.primary, fontSize: 20, fontWeight: '700' },

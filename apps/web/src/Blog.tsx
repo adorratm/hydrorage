@@ -69,29 +69,6 @@ export const BLOG_POSTS: BlogPost[] = [
       ],
     },
   },
-  {
-    slug: 'guvenli-mod-nedir',
-    tr: {
-      title: 'Güvenli mod nedir?',
-      description:
-        '+18 kapalıyken HydroRage argo ve küfür olmadan uyarı verir.',
-      tag: 'Uygulama',
-      body: [
-        'HydroRage’in markası sert hatırlatmadır; herkes küfür istemez. Güvenli modda şablonlar SAFE seviyesinden seçilir.',
-        'Tehdit ekranından +18 anahtarını kapatman yeter. Ofis ve gece modu sesi ayrıca kısar.',
-      ],
-    },
-    en: {
-      title: 'What is safe mode?',
-      description:
-        'With +18 off, HydroRage warns without slang or swearing.',
-      tag: 'App',
-      body: [
-        'HydroRage’s brand is tough reminders; not everyone wants swearing. In safe mode, templates use the SAFE level.',
-        'Turn off +18 on the Threat screen. Office and night mode also lower volume.',
-      ],
-    },
-  },
 ];
 
 function loc(post: BlogPost, locale: AppLocale): Localized {
@@ -150,8 +127,8 @@ export function BlogIndex() {
         <p className="section__kicker">Blog</p>
         <h1>
           {locale === 'en'
-            ? 'Water, debt, and scolding — short posts'
-            : 'Su, borç ve azar — kısa yazılar'}
+            ? 'Water, caffeine, and habits — short posts'
+            : 'Su, kafein ve alışkanlık — kısa yazılar'}
         </h1>
         <p className="blog-hero__sub">
           {locale === 'en'
