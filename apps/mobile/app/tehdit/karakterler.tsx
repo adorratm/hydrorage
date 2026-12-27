@@ -10,7 +10,6 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { api } from '@/lib/api';
 import { speakThreat } from '@/lib/speech';
 import { colors } from '@/constants/theme';
-import { isPlus18 } from '@/lib/tone';
 import { useLocale, useT } from '@/lib/i18n';
 
 type Character = {
@@ -39,12 +38,11 @@ export default function KarakterlerScreen() {
   const { data: settings } = useQuery({
     queryKey: ['settings'],
     queryFn: () =>
-      api<{ activeCharacterId: string | null; plus18Mode: boolean }>('/settings'),
+      api<{ activeCharacterId: string | null }>('/settings'),
   });
-  const plus18 = isPlus18(settings);
 
   const sampleFor = (c: Character) =>
-    sampleLineForCharacter(c.slug, plus18, locale);
+    sampleLineForCharacter(c.slug, locale);
 
   const select = useMutation({
     mutationFn: (id: string) =>
@@ -139,9 +137,6 @@ export default function KarakterlerScreen() {
 
       <Card>
         <Text style={styles.section}>{tr('threat.templates')}</Text>
-        <Text style={styles.body}>
-          {plus18 ? tr('threat.plus18') : tr('threat.safe')}
-        </Text>
         <PrimaryButton
           label={tr('threat.templates')}
           variant="violet"

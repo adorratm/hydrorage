@@ -91,6 +91,10 @@ export class SettingsController {
       );
     }
 
+    // Eski sürümler bu alanları gönderebilir; +18 modu artık açılamaz.
+    delete dto.plus18Mode;
+    delete dto.profanityLevel;
+
     let settings = await this.em.findOne(UserSettings, {
       where: { userId: user.userId },
     });

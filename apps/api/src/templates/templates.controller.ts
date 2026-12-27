@@ -32,8 +32,9 @@ export class TemplatesController {
   create(
     @CurrentUser() user: { userId: string },
     @Body() dto: CreateTemplateDto,
+    @Locale() locale: AppLocale,
   ) {
-    return this.templates.create(user.userId, dto);
+    return this.templates.create(user.userId, locale, dto);
   }
 
   @Patch(':id')
@@ -41,8 +42,9 @@ export class TemplatesController {
     @CurrentUser() user: { userId: string },
     @Param('id') id: string,
     @Body() dto: UpdateTemplateDto,
+    @Locale() locale: AppLocale,
   ) {
-    return this.templates.update(user.userId, id, dto);
+    return this.templates.update(user.userId, id, locale, dto);
   }
 
   @Delete(':id')

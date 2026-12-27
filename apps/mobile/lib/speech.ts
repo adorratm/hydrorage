@@ -1,12 +1,9 @@
-import { stripYametePhrase } from '@hydrorage/shared';
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
 import { api } from '@/lib/api';
 import { showAlert } from '@/lib/dialog';
 import { getLocale } from '@/lib/i18n';
-
-const yameteTail = require('../assets/audio/yamete-kudasai.m4a');
 
 let webAudio: HTMLAudioElement | null = null;
 let nativePlayer: {
@@ -146,29 +143,6 @@ async function stopCurrent() {
   }
 }
 
-function playWebUrl(url: string, volume = 1, ticket = playTicket): Promise<void> {
-  const audio = new Audio(url);
-  audio.volume = Math.min(1, Math.max(0, volume));
-  webAudio = audio;
-
-  return new Promise((resolve, reject) => {
-    const finish = () => {
-      if (webAudio === audio) webAudio = null;
-      resolve();
-    };
-    audio.onended = finish;
-    audio.onerror = () => {
-      if (webAudio === audio) webAudio = null;
-      reject(new Error('Tarayıcı ses çalamadı'));
-    };
-    if (ticket !== playTicket) {
-      finish();
-      return;
-    }
-    void audio.play().catch(reject);
-  });
-}
-
 function playWebMp3(base64: string, volume = 1): Promise<void> {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
@@ -283,64 +257,6 @@ async function speakViaApi(
   }
 }
 
-async function playYameteRecording(volume: number, ticket: number) {
-  if (ticket !== playTicket) return;
-  if (Platform.OS === 'web') {
-    const { Asset } = await import('expo-asset');
-    const asset = Asset.fromModule(yameteTail);
-    if (!asset.downloaded) await asset.downloadAsync();
-    const uri = asset.localUri ?? asset.uri;
-    if (!uri || ticket !== playTicket) return;
-    await playWebUrl(uri, volume, ticket);
-    return;
-  }
-
-  const { Asset } = await import('expo-asset');
-  const { createAudioPlayer } = await import('expo-audio');
-  await ensureLoudSession();
-  const asset = Asset.fromModule(yameteTail);
-  if (!asset.downloaded) await asset.downloadAsync();
-  const uri = asset.localUri ?? asset.uri;
-  if (!uri || ticket !== playTicket) return;
-
-  const player = createAudioPlayer({ uri });
-  try {
-    player.volume = Math.min(1, Math.max(0, volume));
-  } catch {
-    /* ignore */
-  }
-  nativePlayer = player as unknown as {
-    remove: () => void;
-    pause?: () => void;
-    playing: boolean;
-  };
-  player.play();
-
-  await new Promise<void>((resolve) => {
-    const started = Date.now();
-    const tick = setInterval(() => {
-      if (ticket !== playTicket || nativePlayer !== player) {
-        clearInterval(tick);
-        resolve();
-        return;
-      }
-      const idle =
-        !player.playing && Date.now() - started > 400 && player.currentTime > 0;
-      const timeout = Date.now() - started > 20000;
-      if (idle || timeout) {
-        clearInterval(tick);
-        try {
-          player.remove();
-        } catch {
-          /* ignore */
-        }
-        if (nativePlayer === player) nativePlayer = null;
-        resolve();
-      }
-    }, 200);
-  });
-}
-
 export async function speakThreat(
   text: string,
   muted = false,
@@ -350,7 +266,6 @@ export async function speakThreat(
     locale?: 'tr' | 'en';
     silent?: boolean;
     volume?: number;
-    yameteSound?: boolean;
   },
 ) {
   const forceSpeak = opts?.forceSpeak === true;
@@ -368,16 +283,12 @@ export async function speakThreat(
 
   const locale = localeOf(opts?.locale);
   const volume = opts?.volume ?? 1;
-  const playSound = opts?.yameteSound === true || text.includes('やめて');
-  const line = stripYametePhrase(text);
+  const line = text.trim();
   const ticket = ++playTicket;
   await stopCurrent();
   try {
     speaking = true;
-    if (!line) {
-      if (playSound) await playYameteRecording(volume, ticket);
-      return;
-    }
+    if (!line) return;
     const voices = await deviceVoices(locale);
     const voice = pickDeviceVoice(voices, opts?.characterSlug);
     const bothGenders =
@@ -390,7 +301,6 @@ export async function speakThreat(
       try {
         await stopCurrent();
         await speakViaDevice(line, locale, voice, opts?.characterSlug, volume);
-        if (playSound) await playYameteRecording(volume, ticket);
         return;
       } catch (e) {
         console.warn('[TTS] cihaz sesi başarısız, API’ye düşülüyor', e);
@@ -398,12 +308,10 @@ export async function speakThreat(
     }
     try {
       await speakViaApi(line, opts?.characterSlug, volume, locale, ticket);
-      if (playSound) await playYameteRecording(volume, ticket);
     } catch (e) {
       if (voice) {
         await stopCurrent();
         await speakViaDevice(line, locale, voice, opts?.characterSlug, volume);
-        if (playSound) await playYameteRecording(volume, ticket);
         return;
       }
       throw e;

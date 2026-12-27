@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   Pressable,
-  Switch,
   Alert,
   ScrollView,
 } from 'react-native';
@@ -30,8 +29,6 @@ export default function OnboardingScreen() {
   const [step, setStep] = useState(0);
   const [goalMl, setGoalMl] = useState(2500);
   const [characterId, setCharacterId] = useState<string | null>(null);
-  const [plus18, setPlus18] = useState(true);
-  const [ageOk, setAgeOk] = useState(false);
 
   const { data: characters } = useQuery({
     queryKey: ['characters', locale],
@@ -45,9 +42,6 @@ export default function OnboardingScreen() {
 
   const finish = useMutation({
     mutationFn: async () => {
-      if (plus18 && !ageOk) {
-        throw new Error(tr('onboarding.ageRequired'));
-      }
       await api('/users/me', {
         method: 'PATCH',
         body: JSON.stringify({ dailyGoalMl: goalMl }),
@@ -55,7 +49,6 @@ export default function OnboardingScreen() {
       await api('/settings', {
         method: 'PATCH',
         body: JSON.stringify({
-          plus18Mode: plus18,
           activeCharacterId: selectedId,
           onboardingCompleted: true,
         }),
@@ -70,11 +63,7 @@ export default function OnboardingScreen() {
   });
 
   const onNext = async () => {
-    if (step === 3 && plus18 && !ageOk) {
-      Alert.alert(tr('onboarding.ageTitle'), tr('onboarding.ageBody'));
-      return;
-    }
-    if (step === 4) {
+    if (step === 2) {
       await ensureNotificationPermissions();
       await registerExpoPushToken();
       finish.mutate();
@@ -92,7 +81,7 @@ export default function OnboardingScreen() {
       <Text style={styles.progress}>
         {fillTemplate(tr('onboarding.step'), {
           current: step + 1,
-          total: 5,
+          total: 3,
         })}
       </Text>
 
@@ -147,55 +136,13 @@ export default function OnboardingScreen() {
 
       {step === 2 && (
         <View style={styles.block}>
-          <Text style={styles.title}>{tr('onboarding.modeTitle')}</Text>
-          <View style={styles.switchRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.rowText}>
-                {plus18 ? tr('onboarding.modePlus18') : tr('onboarding.modeSafe')}
-              </Text>
-            </View>
-            <Switch
-              value={plus18}
-              onValueChange={setPlus18}
-              accessibilityLabel={tr('threat.plus18')}
-            />
-          </View>
-        </View>
-      )}
-
-      {step === 3 && (
-        <View style={styles.block}>
-          <Text style={styles.title}>{tr('onboarding.ageTitle')}</Text>
-          <Text style={styles.body}>{tr('onboarding.ageBody')}</Text>
-          {plus18 ? (
-            <Pressable
-              style={styles.checkRow}
-              onPress={() => setAgeOk((v) => !v)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: ageOk }}
-            >
-              <Ionicons
-                name={ageOk ? 'checkbox' : 'square-outline'}
-                size={22}
-                color={colors.primaryContainer}
-              />
-              <Text style={styles.rowText}>{tr('onboarding.ageConfirm')}</Text>
-            </Pressable>
-          ) : (
-            <Text style={styles.body}>{tr('onboarding.modeSafe')}</Text>
-          )}
-        </View>
-      )}
-
-      {step === 4 && (
-        <View style={styles.block}>
           <Text style={styles.title}>{tr('onboarding.notifTitle')}</Text>
           <Text style={styles.body}>{tr('onboarding.notifBody')}</Text>
         </View>
       )}
 
       <PrimaryButton
-        label={step === 4 ? tr('onboarding.finish') : tr('onboarding.next')}
+        label={step === 2 ? tr('onboarding.finish') : tr('onboarding.next')}
         onPress={onNext}
         loading={finish.isPending}
       />
@@ -233,11 +180,4 @@ const styles = StyleSheet.create({
   },
   rowOn: { backgroundColor: 'rgba(189,147,249,0.12)' },
   rowText: { color: colors.onSurface, fontWeight: '700', flex: 1 },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 8,
-  },
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

@@ -166,7 +166,8 @@ export class UserSettings {
   @Column({ type: 'boolean', default: true })
   voiceNotifications!: boolean;
 
-  @Column({ type: 'boolean', default: true })
+  /** Kaldırıldı (App Store 1.1.1). Eski sürümler okuduğu için hep false döner. */
+  @Column({ type: 'boolean', default: false })
   plus18Mode!: boolean;
 
   @Column({ type: 'boolean', default: false })
@@ -176,7 +177,7 @@ export class UserSettings {
     type: 'enum',
     enum: ProfanityLevel,
     enumName: 'ProfanityLevel',
-    default: ProfanityLevel.UNFILTERED,
+    default: ProfanityLevel.SAFE,
   })
   profanityLevel!: ProfanityLevel;
 
@@ -255,7 +256,7 @@ export class ThreatTemplate {
     type: 'enum',
     enum: ProfanityLevel,
     enumName: 'ProfanityLevel',
-    default: ProfanityLevel.NEIGHBORHOOD,
+    default: ProfanityLevel.SAFE,
   })
   profanityLevel!: ProfanityLevel;
 

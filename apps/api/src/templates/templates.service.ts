@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -6,7 +7,7 @@ import {
 import { InjectEntityManager } from '@nestjs/typeorm';
 import { EntityManager } from 'typeorm';
 import type { AppLocale } from '@hydrorage/shared';
-import { localizeCharacter, withRandomJapaneseTail } from '@hydrorage/shared';
+import { containsProfanity, localizeCharacter } from '@hydrorage/shared';
 import { Character, ThreatTemplate, UserSettings } from '@/database/entities';
 import { ProfanityLevel } from '@/database/enums';
 import { t, threatFallback } from '@/common/copy';
@@ -15,22 +16,30 @@ import { t, threatFallback } from '@/common/copy';
 export class TemplatesService {
   constructor(@InjectEntityManager() private readonly em: EntityManager) {}
 
+  private assertClean(text: string | undefined, locale: AppLocale) {
+    if (text !== undefined && containsProfanity(text)) {
+      throw new BadRequestException(t(locale, 'templates.blocked'));
+    }
+  }
+
   async list(userId: string, locale: AppLocale = 'tr') {
-    const rows = await this.em
+    const all = await this.em
       .createQueryBuilder(ThreatTemplate, 't')
       .leftJoinAndSelect('t.character', 'character')
-      .where('t.isSystem = true OR t.userId = :userId', { userId })
+      .where('t.profanityLevel = :safe', { safe: ProfanityLevel.SAFE })
+      .andWhere('(t.isSystem = true OR t.userId = :userId)', { userId })
       .orderBy('t.isSystem', 'DESC')
       .addOrderBy('t.createdAt', 'DESC')
       .getMany();
 
+    // Filtre gelmeden önce yazılmış kullanıcı şablonları da elenir.
+    const rows = all.filter((row) => !containsProfanity(row.text));
     if (locale !== 'en') return rows;
 
     const settings = await this.em.findOne(UserSettings, {
       where: { userId },
       relations: { activeCharacter: true },
     });
-    const plus18 = settings?.plus18Mode !== false;
     const defaultSlug = settings?.activeCharacter?.slug;
 
     return rows.map((row) => {
@@ -51,7 +60,6 @@ export class TemplatesService {
       return {
         ...row,
         text: threatFallback(
-          plus18,
           locale,
           row.character?.slug ?? defaultSlug,
           row.id,
@@ -63,18 +71,19 @@ export class TemplatesService {
 
   create(
     userId: string,
+    locale: AppLocale,
     data: {
       text: string;
-      profanityLevel: ProfanityLevel;
       characterId?: string;
       isActive?: boolean;
     },
   ) {
+    this.assertClean(data.text, locale);
     return this.em.save(
       this.em.create(ThreatTemplate, {
         userId,
         text: data.text,
-        profanityLevel: data.profanityLevel,
+        profanityLevel: ProfanityLevel.SAFE,
         characterId: data.characterId ?? null,
         isActive: data.isActive ?? true,
         isSystem: false,
@@ -85,6 +94,7 @@ export class TemplatesService {
   async update(
     userId: string,
     id: string,
+    locale: AppLocale,
     data: {
       text?: string;
       profanityLevel?: ProfanityLevel;
@@ -102,7 +112,8 @@ export class TemplatesService {
         'Sadece kendi şablonlarını düzenleyebilirsin',
       );
     }
-    Object.assign(tpl, data);
+    this.assertClean(data.text, locale);
+    Object.assign(tpl, data, { profanityLevel: ProfanityLevel.SAFE });
     return this.em.save(tpl);
   }
 
@@ -118,10 +129,6 @@ export class TemplatesService {
 
   async pickForUser(userId: string, locale: AppLocale = 'tr') {
     const settings = await this.em.findOneBy(UserSettings, { userId });
-    const plus18 = settings?.plus18Mode !== false;
-    const level = plus18
-      ? (settings?.profanityLevel ?? ProfanityLevel.UNFILTERED)
-      : ProfanityLevel.SAFE;
     const characterId = settings?.activeCharacterId ?? undefined;
 
     let characterSlug: string | null = null;
@@ -130,45 +137,27 @@ export class TemplatesService {
       characterSlug = ch?.slug ?? null;
     }
 
-    let qb = this.em
-      .createQueryBuilder(ThreatTemplate, 't')
-      .leftJoinAndSelect('t.character', 'character')
-      .where('t.isActive = true')
-      .andWhere('t.profanityLevel = :level', { level })
-      .andWhere('(t.isSystem = true OR t.userId = :userId)', { userId });
-
-    if (characterId) {
-      qb = qb.andWhere(
-        '(t.characterId = :characterId OR t.characterId IS NULL)',
-        { characterId },
-      );
-    }
-
-    let pool = await qb.getMany();
-
-    if (!pool.length && !plus18) {
-      pool = await this.em
+    const safePool = async (forCharacter?: string) => {
+      const qb = this.em
         .createQueryBuilder(ThreatTemplate, 't')
         .leftJoinAndSelect('t.character', 'character')
         .where('t.isActive = true')
-        .andWhere('t.profanityLevel = :level', { level: ProfanityLevel.SAFE })
-        .andWhere('(t.isSystem = true OR t.userId = :userId)', { userId })
-        .getMany();
-    }
+        .andWhere('t.profanityLevel = :safe', { safe: ProfanityLevel.SAFE })
+        .andWhere('(t.isSystem = true OR t.userId = :userId)', { userId });
+      if (forCharacter) {
+        qb.andWhere('(t.characterId = :forCharacter OR t.characterId IS NULL)', {
+          forCharacter,
+        });
+      }
+      return (await qb.getMany()).filter((row) => !containsProfanity(row.text));
+    };
 
-    if (!pool.length && plus18) {
-      pool = await this.em
-        .createQueryBuilder(ThreatTemplate, 't')
-        .leftJoinAndSelect('t.character', 'character')
-        .where('t.isActive = true')
-        .andWhere('t.profanityLevel != :safe', { safe: ProfanityLevel.SAFE })
-        .andWhere('(t.isSystem = true OR t.userId = :userId)', { userId })
-        .getMany();
-    }
+    let pool = await safePool(characterId);
+    if (!pool.length && characterId) pool = await safePool();
 
     if (!pool.length) {
       return {
-        text: threatFallback(plus18, locale, characterSlug),
+        text: threatFallback(locale, characterSlug),
         templateId: null as string | null,
         characterId: characterId ?? null,
         characterSlug,
@@ -180,11 +169,10 @@ export class TemplatesService {
     await this.em.save(picked);
 
     const slug = picked.character?.slug ?? characterSlug;
-    const raw =
+    const text =
       locale === 'en' && picked.isSystem
-        ? threatFallback(plus18, locale, slug)
+        ? threatFallback(locale, slug)
         : picked.text;
-    const text = withRandomJapaneseTail(raw, slug, !picked.isSystem);
 
     return {
       text,

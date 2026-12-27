@@ -79,7 +79,6 @@ export class AdminService {
     return {
       ...publicUser(user),
       lastGoalDate: user.lastGoalDate,
-      plus18Mode: settings?.plus18Mode ?? true,
       onboardingCompleted: settings?.onboardingCompleted ?? false,
       voiceNotifications: settings?.voiceNotifications ?? true,
       activeCharacter: settings?.activeCharacter

@@ -31,7 +31,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   owner: 'adorratm',
   userInterfaceStyle: 'dark',
   description:
-    'Hidrasyon takibi ve sesli hatırlatma. +18 veya güvenli mod. Su içmezsen küfür yersin — istersen küfürsüz.',
+    'Hidrasyon takibi ve eğlenceli karakterlerden sesli su hatırlatması.',
   ios: {
     supportsTablet: true,
     bundleIdentifier: 'com.hydrorage.app',

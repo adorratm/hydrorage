@@ -1,6 +1,6 @@
 # HydroRage
 
-Küfürlü hidrasyon takip uygulaması — Expo (iOS/Android) + NestJS 12 + PostgreSQL + web landing + admin.
+Eğlenceli karakterlerle hidrasyon takip uygulaması — Expo (iOS/Android) + NestJS 12 + PostgreSQL + web landing + admin.
 
 ## Domainler
 
@@ -91,12 +91,12 @@ E-posta/şifre kaydı yok. Google Client ID’lerini `apps/mobile/.env` (`EXPO_P
 
 ## Özellikler
 
-- Takip panosu, hızlı sıvı ekleme, azar sayacı
+- Takip panosu, hızlı sıvı ekleme, hatırlatma sayacı
 - İçecek / kafein cezası dengesi
-- Sesli tehdit (Expo Speech TTS), küfür seviyesi, karakterler
-- Kullanıcı tehdit şablonları (CRUD)
+- Sesli hatırlatma (Expo Speech TTS), karakterler
+- Kullanıcı hatırlatma şablonları (CRUD, küfür filtresi)
 - Rutin planlayıcı + bildirimler
-- Haftalık utanç karnesi + paylaşım
+- Haftalık karne + paylaşım
 - Landing + admin paneli (Google OAuth)
 - Landing CMS: `GET /api/landing` (public) · `PUT /api/admin/landing` (admin)
 

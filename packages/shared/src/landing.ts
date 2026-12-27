@@ -74,9 +74,9 @@ export const SITE_URL = 'https://hydrorage.com.tr';
 
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
   meta: {
-    title: 'HydroRage — Su içmezsen küfür yersin',
+    title: 'HydroRage — Su içmeyi unutturmaz',
     description:
-      'HydroRage: hidrasyon takibi, sesli tehdit ve haftalık utanç karnesi. Su içmezsen küfür yersin. Güvenli mod da var.',
+      'HydroRage: hidrasyon takibi, eğlenceli karakterlerden sesli hatırlatma ve haftalık karne.',
     canonical: `${SITE_URL}/`,
     ogImage: `${SITE_URL}/og-image.png`,
     keywords:
@@ -90,8 +90,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   },
   hero: {
     brand: 'HydroRage',
-    headline: 'Su içmezsen küfür yersin.',
-    sub: 'Hidrasyon takibi, sesli tehdit ve haftalık utanç karnesi. Su hedefini kaçırma — karakterler hatırlatır, üstelik nazik değiller. İstersen güvenli modda küfürsüz uyarı al.',
+    headline: 'Su içmeyi unutturmaz.',
+    sub: 'Hidrasyon takibi, sesli hatırlatma ve haftalık karne. Hedefinin gerisinde kaldığında seçtiğin karakter eğlenceli bir dille su molasını hatırlatır.',
     primaryCta: {
       label: 'App Store',
       href: 'https://apps.apple.com/app/hydrorage',
@@ -115,32 +115,32 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         body: 'Su, kahve, elektrolit — net hidrasyon otomatik hesaplanır.',
       },
       {
-        title: 'Tehdidi duy',
-        body: 'Rutin kaçınca sesli azar. Karakter seç, +18 veya güvenli mod.',
+        title: 'Hatırlatmayı duy',
+        body: 'Rutin kaçınca sesli hatırlatma gelir. Karakterini seç, gerisini ona bırak.',
       },
     ],
   },
   characters: {
-    title: 'Kim azarlayacak?',
+    title: 'Kim hatırlatacak?',
     subtitle:
-      'Bir karakter seç. Motivasyon koçu değil — mahalle abisi daha yakın.',
+      'Bir karakter seç. Her birinin sesi ve tarzı farklı.',
     items: [
       {
-        name: 'Öfkeli Mahalle Abisi',
+        name: 'Mahalle Abisi',
         blurb:
-          'Kapıdan bağırır gibi hatırlatır. Susuzluk bahanesi kabul etmez.',
+          'Seni kollar, unuttuğunda mahalle usulü seslenir.',
       },
       {
-        name: 'Agresif Fitness Koçu',
-        blurb: 'Kafein abartısı + düşük litre = antrenman azarı.',
+        name: 'Fitness Koçu Goran',
+        blurb: 'Her bardağı bir set gibi sayar.',
       },
       {
-        name: 'Sinirli Balkan Annesi',
-        blurb: '“İç şunu” tonu. Sevgiyle, ama yüksek desibel.',
+        name: 'Meraklı Anne',
+        blurb: 'Bardağını doldurur, içtin mi diye sorar.',
       },
       {
-        name: 'Toksik Kurumsal Yönetici',
-        blurb: 'KPI’n su. Raporun haftalık utanç karnesi.',
+        name: 'Kurumsal Yönetici',
+        blurb: 'Su hedefini gündemin ilk maddesi yapar.',
       },
     ],
   },
@@ -151,12 +151,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       {
         question: 'HydroRage nedir?',
         answer:
-          'HydroRage, günlük su tüketimini takip eden ve hedefini kaçırınca sesli hatırlatma (isteğe bağlı küfürlü ton) yapan bir hidrasyon uygulamasıdır.',
-      },
-      {
-        question: '+18 mod ile güvenli mod farkı nedir?',
-        answer:
-          '+18 mod açıkken tehdit metinleri küfürlü olabilir. Güvenli modda argo ve küfür olmadan nazik ama net uyarılar gelir.',
+          'HydroRage, günlük su tüketimini takip eden ve hedefini kaçırınca eğlenceli karakterlerle sesli hatırlatma yapan bir hidrasyon uygulamasıdır.',
       },
       {
         question: 'Günde kaç ml su içmeliyim?',
@@ -183,16 +178,11 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         answer:
           'Evet. App Store ve Google Play indirme bağlantıları indirme bölümünde yayınlanır.',
       },
-      {
-        question: 'Küfürlü içerik zorunlu mu?',
-        answer:
-          'Hayır. Tehdit ayarlarından +18 modu kapatıp güvenli moda geçebilirsin.',
-      },
     ],
   },
   download: {
-    title: 'Böbreklerin feryat etmeden önce.',
-    body: 'HydroRage iOS ve Android’de. Google veya Apple ile gir, suyu takip et, haftalık karneni paylaş — utanmak serbest.',
+    title: 'İlk bardak seni bekliyor.',
+    body: 'HydroRage iOS ve Android’de. Google veya Apple ile gir, suyu takip et, haftalık karneni paylaş.',
     primaryCta: {
       label: 'App Store',
       href: 'https://apps.apple.com/app/hydrorage',
@@ -214,9 +204,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
 
 export const DEFAULT_LANDING_CONTENT_EN: LandingContent = {
   meta: {
-    title: 'HydroRage — Skip water, get roasted',
+    title: 'HydroRage — Never forget your water',
     description:
-      'HydroRage: hydration tracking, spoken threats, and a weekly shame report. Miss your water goal and get roasted. Safe mode available.',
+      'HydroRage: hydration tracking, spoken reminders from playful characters, and a weekly report.',
     canonical: `${SITE_URL}/`,
     ogImage: `${SITE_URL}/og-image.png`,
     keywords:
@@ -230,8 +220,8 @@ export const DEFAULT_LANDING_CONTENT_EN: LandingContent = {
   },
   hero: {
     brand: 'HydroRage',
-    headline: 'Skip water, get roasted.',
-    sub: 'Hydration tracking, spoken threats, and a weekly shame report. Don’t miss your goal — characters remind you, and they are not gentle. Prefer clean language? Turn on safe mode.',
+    headline: 'Never forget your water.',
+    sub: 'Hydration tracking, spoken reminders, and a weekly report. When you fall behind, your chosen character reminds you in a playful way.',
     primaryCta: {
       label: 'App Store',
       href: 'https://apps.apple.com/app/hydrorage',
@@ -254,30 +244,30 @@ export const DEFAULT_LANDING_CONTENT_EN: LandingContent = {
         body: 'Water, coffee, electrolytes — net hydration is calculated for you.',
       },
       {
-        title: 'Hear the threat',
-        body: 'Miss a routine and get a spoken scolding. Pick a character, +18 or safe.',
+        title: 'Hear the reminder',
+        body: 'Miss a routine and get a spoken reminder. Pick the character you like.',
       },
     ],
   },
   characters: {
-    title: 'Who will scold you?',
-    subtitle: 'Pick a character. Not a motivation coach — more like the neighborhood enforcer.',
+    title: 'Who will remind you?',
+    subtitle: 'Pick a character. Each has its own voice and style.',
     items: [
       {
-        name: 'Angry Neighborhood Bro',
-        blurb: 'Reminds you like he’s yelling from the door. No dehydration excuses.',
+        name: 'Neighborhood Bro',
+        blurb: 'Looks out for you and calls over when you forget.',
       },
       {
-        name: 'Aggressive Fitness Coach',
-        blurb: 'Too much caffeine + low litres = workout scolding.',
+        name: 'Fitness Coach Goran',
+        blurb: 'Counts every glass like a set.',
       },
       {
-        name: 'Angry Balkan Mom',
-        blurb: '“Drink this” energy. Loving, but loud.',
+        name: 'Caring Mom',
+        blurb: 'Fills your glass and asks if you drank it.',
       },
       {
-        name: 'Toxic Corporate Manager',
-        blurb: 'Your KPI is water. Your report is the weekly shame card.',
+        name: 'Corporate Manager',
+        blurb: 'Makes your water goal the first agenda item.',
       },
     ],
   },
@@ -288,12 +278,7 @@ export const DEFAULT_LANDING_CONTENT_EN: LandingContent = {
       {
         question: 'What is HydroRage?',
         answer:
-          'HydroRage tracks daily water intake and delivers spoken reminders (optionally profane) when you miss your goal.',
-      },
-      {
-        question: 'What’s the difference between +18 and safe mode?',
-        answer:
-          'With +18 on, threat copy can include swearing. Safe mode keeps warnings clean but direct.',
+          'HydroRage tracks daily water intake and delivers spoken reminders from playful characters when you miss your goal.',
       },
       {
         question: 'How many ml should I drink per day?',
@@ -320,16 +305,11 @@ export const DEFAULT_LANDING_CONTENT_EN: LandingContent = {
         answer:
           'Yes. App Store and Google Play links are published in the download section.',
       },
-      {
-        question: 'Is explicit language required?',
-        answer:
-          'No. Turn off +18 in threat settings to use safe mode.',
-      },
     ],
   },
   download: {
-    title: 'Before your kidneys start yelling.',
-    body: 'HydroRage on iOS and Android. Sign in with Google or Apple, track water, share your weekly report — shame is optional.',
+    title: 'Your first glass is waiting.',
+    body: 'HydroRage on iOS and Android. Sign in with Google or Apple, track water, share your weekly report.',
     primaryCta: {
       label: 'App Store',
       href: 'https://apps.apple.com/app/hydrorage',

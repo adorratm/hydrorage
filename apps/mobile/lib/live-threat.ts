@@ -1,6 +1,5 @@
 import { AppState, Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { stripYametePhrase } from '@hydrorage/shared';
 import { api } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { queryClient } from '@/lib/query-provider';
@@ -38,7 +37,6 @@ type VoicePlan = {
   muted: boolean;
   volume: number;
   characterSlug?: string;
-  plus18: boolean;
 };
 
 async function voicePlan(): Promise<VoicePlan> {
@@ -51,14 +49,12 @@ async function voicePlan(): Promise<VoicePlan> {
       nightEndHour: number;
       publicShameProtection: boolean;
       whisperVolume: number;
-      plus18Mode?: boolean;
       activeCharacter?: { slug?: string } | null;
     }>('/settings');
 
-    const plus18 = settings.plus18Mode !== false;
     const slug = settings.activeCharacter?.slug;
     if (!settings.voiceNotifications) {
-      return { speak: false, muted: true, volume: 1, plus18, characterSlug: slug };
+      return { speak: false, muted: true, volume: 1, characterSlug: slug };
     }
 
     const hour = new Date().getHours();
@@ -71,7 +67,7 @@ async function voicePlan(): Promise<VoicePlan> {
     const shame = settings.publicShameProtection !== false;
 
     if (quiet && !shame) {
-      return { speak: false, muted: true, volume: 1, plus18, characterSlug: slug };
+      return { speak: false, muted: true, volume: 1, characterSlug: slug };
     }
     if (quiet && shame) {
       const whisper = settings.whisperVolume ?? 45;
@@ -79,13 +75,12 @@ async function voicePlan(): Promise<VoicePlan> {
         speak: whisper > 0,
         muted: whisper <= 0,
         volume: Math.max(0.05, whisper / 100),
-        plus18,
         characterSlug: slug,
       };
     }
-    return { speak: true, muted: false, volume: 1, plus18, characterSlug: slug };
+    return { speak: true, muted: false, volume: 1, characterSlug: slug };
   } catch {
-    return { speak: true, muted: false, volume: 1, plus18: true };
+    return { speak: true, muted: false, volume: 1 };
   }
 }
 
@@ -99,7 +94,6 @@ export async function playIncomingThreat(input: {
   text: string;
   characterSlug?: string;
   locale?: 'tr' | 'en';
-  yameteSound?: boolean;
 }) {
   const text = input.text.trim();
   if (!text || played.has(input.key)) return;
@@ -111,11 +105,10 @@ export async function playIncomingThreat(input: {
 
   const plan = await voicePlan();
   const gen = ++generation;
-  const body = stripYametePhrase(text);
   publishNotice({
     key: input.key,
-    title: t(plan.plus18 ? 'tone.notifTitlePlus18' : 'tone.notifTitleSafe'),
-    body: body || text,
+    title: t('tone.notifTitle'),
+    body: text,
   });
 
   const started = Date.now();
@@ -126,7 +119,6 @@ export async function playIncomingThreat(input: {
         locale: input.locale,
         silent: true,
         volume: plan.volume,
-        yameteSound: input.yameteSound === true || text.includes('やめて'),
       });
     } else if (Platform.OS !== 'web') {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);

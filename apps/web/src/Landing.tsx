@@ -21,19 +21,19 @@ const CAST_TONES = ['rage', 'coach', 'mom', 'boss'] as const;
 const MARQUEE = {
   tr: [
     'Su iç',
-    'Azar duy',
+    'Sesli hatırlatma',
     'Streak koru',
     'Kafein borcu',
     'Haftalık karne',
-    '+18 veya güvenli',
+    'Eğlenceli karakterler',
   ],
   en: [
     'Drink water',
-    'Get scolded',
+    'Spoken reminders',
     'Keep the streak',
     'Caffeine debt',
     'Weekly report',
-    '+18 or safe',
+    'Playful characters',
   ],
 } as const;
 

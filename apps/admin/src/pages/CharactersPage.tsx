@@ -19,7 +19,7 @@ export function CharactersPage() {
   return (
     <>
       <h1 className="page-title">{t('admin.characters.title')}</h1>
-      <p className="page-sub">Tehdit sesleri ve unlock eşikleri</p>
+      <p className="page-sub">Hatırlatma sesleri ve kilit eşikleri</p>
       <div className="panel">
         <div className="cast-list">
           {chars.map((c) => (

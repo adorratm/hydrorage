@@ -12,8 +12,10 @@ export class CreateTemplateDto {
   @MinLength(5)
   text!: string;
 
+  /** Eski sürümler gönderir; sunucu her zaman SAFE yazar. */
+  @IsOptional()
   @IsEnum(ProfanityLevel)
-  profanityLevel!: ProfanityLevel;
+  profanityLevel?: ProfanityLevel;
 
   @IsOptional()
   @IsString()

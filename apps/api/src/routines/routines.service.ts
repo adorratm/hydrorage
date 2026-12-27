@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -14,6 +15,7 @@ import {
 import { RoutineKind, ThreatStatus } from '@/database/enums';
 import { CreateRoutineDto, UpdateRoutineDto } from '@/routines/routines.dto';
 import { TemplatesService } from '@/templates/templates.service';
+import { containsProfanity, t as tr, type AppLocale } from '@hydrorage/shared';
 import { fillTemplate, firstName } from '@/common/hydration';
 import { RealtimeService } from '@/realtime/realtime.service';
 
@@ -32,7 +34,17 @@ export class RoutinesService {
     });
   }
 
-  create(userId: string, dto: CreateRoutineDto) {
+  private assertClean(
+    dto: { title?: string; description?: string | null },
+    locale: AppLocale,
+  ) {
+    if (containsProfanity(dto.title) || containsProfanity(dto.description)) {
+      throw new BadRequestException(tr(locale, 'templates.blocked'));
+    }
+  }
+
+  create(userId: string, dto: CreateRoutineDto, locale: AppLocale) {
+    this.assertClean(dto, locale);
     return this.em.save(
       this.em.create(Routine, {
         userId,
@@ -49,7 +61,8 @@ export class RoutinesService {
     );
   }
 
-  async update(userId: string, id: string, dto: UpdateRoutineDto) {
+  async update(userId: string, id: string, dto: UpdateRoutineDto, locale: AppLocale) {
+    this.assertClean(dto, locale);
     const r = await this.assertOwner(userId, id);
     Object.assign(r, dto);
     return this.em.save(r);

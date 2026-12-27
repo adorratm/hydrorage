@@ -14,7 +14,6 @@ import {
   localeTag,
   type I18nKey,
 } from '@hydrorage/shared';
-import { caffeineAlertBody, isPlus18 } from '@/lib/tone';
 import { confirmAction, promptText, showAlert } from '@/lib/dialog';
 import { speakThreat } from '@/lib/speech';
 import { maybeShowInterstitial } from '@/lib/ads';
@@ -88,11 +87,6 @@ export default function IceceklerScreen() {
     queryKey: ['dashboard', locale],
     queryFn: () => api<Dashboard>('/dashboard/today'),
   });
-  const { data: settings } = useQuery({
-    queryKey: ['settings', locale],
-    queryFn: () => api<{ plus18Mode: boolean }>('/settings'),
-  });
-  const plus18 = isPlus18(settings);
 
   const drinkLabel = (type: string) => {
     const row = DRINK_TYPES.find((d) => d.type === type);
@@ -201,9 +195,7 @@ export default function IceceklerScreen() {
       onRefresh={() => refetch()}
       onPressVolume={() =>
         void speakThreat(
-          plus18
-            ? tr('drinks.voiceTestPlus18')
-            : tr('drinks.voiceTestSafe'),
+          tr('drinks.voiceTest'),
         )
       }
     >
@@ -262,7 +254,7 @@ export default function IceceklerScreen() {
                 {tr('drinks.caffeineAlert')}
               </Text>
               <Text style={styles.alertBody}>
-                {caffeineAlertBody(plus18, locale)}
+                {tr('tone.caffeine')}
               </Text>
             </View>
           </View>

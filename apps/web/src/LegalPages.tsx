@@ -110,7 +110,7 @@ export function PrivacyPage() {
         </li>
         <li>
           <strong>Hesap ve kullanım:</strong> içecek kayıtları, günlük hedef
-          (ml), tehdit/ayar tercihleri, +18 / güvenli mod, streak ve istatistik
+          (ml), hatırlatma/ayar tercihleri, streak ve istatistik
           özetleri
         </li>
         <li>
@@ -190,12 +190,11 @@ export function TermsPage() {
         endişeniz varsa hekime danışın.
       </p>
 
-      <h2>2. Yaş ve +18 içerik</h2>
+      <h2>2. İçerik</h2>
       <p>
-        +18 mod açıkken sesli ve yazılı uyarılar argo veya küfür içerebilir.
-        Güvenli moda geçerek bunu kapatabilirsiniz. 18 yaşından küçük
-        kullanıcıların güvenli modu kullanması gerekir; ebeveyn gözetimi
-        önerilir.
+        Hatırlatma metinleri eğlence ve motivasyon amaçlıdır; küfür ve hakaret
+        içermez. Kendi yazdığınız şablonlarda küfür, hakaret veya tehdit
+        kullanmak yasaktır; bu tür metinler engellenir.
       </p>
 
       <h2>3. Hesap ve güvenlik</h2>
@@ -443,8 +442,8 @@ export function PrivacyPageEn() {
           Apple sign-in)
         </li>
         <li>
-          <strong>Account & usage:</strong> drink logs, daily goal (ml), threat /
-          settings preferences, +18 / safe mode, streak and stats summaries
+          <strong>Account & usage:</strong> drink logs, daily goal (ml), reminder /
+          settings preferences, streak and stats summaries
         </li>
         <li>
           <strong>Device:</strong> push notification token — for reminders
@@ -496,11 +495,11 @@ export function TermsPageEn() {
         <strong> It is not medical advice, diagnosis, or treatment.</strong>{' '}
         Seek a clinician for health concerns.
       </p>
-      <h2>2. Age and +18 content</h2>
+      <h2>2. Content</h2>
       <p>
-        With +18 on, alerts may include strong language. Switch to safe mode to
-        turn that off. Users under 18 should use safe mode; parental guidance is
-        recommended.
+        Reminder texts are for fun and motivation and contain no profanity or
+        insults. Templates you write must not contain profanity, insults, or
+        threats; such texts are blocked.
       </p>
       <h2>3. Account & security</h2>
       <p>
